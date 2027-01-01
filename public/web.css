@@ -1,0 +1,24 @@
+/* additions of the web version: desktop width, keyboard focus, player */
+body { max-width:960px; margin:0 auto; }
+button { cursor:pointer; }
+button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+button:disabled { opacity:.35; cursor:default; }
+#overlay, #lock { padding-left:max(14px, calc(50% - 466px)); padding-right:max(14px, calc(50% - 466px)); }
+body.playing { overflow:hidden; }
+#player { position:fixed; inset:0; z-index:60; background:#000; display:flex; flex-direction:column; }
+.pbar-top, .ptools { display:flex; align-items:center; gap:6px; padding:6px 8px; background:var(--bg); }
+.ptools { flex-wrap:wrap; justify-content:center; }
+.pbar-top button, .ptools button { display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; height:44px; padding:0 10px; }
+.ptools button span:empty { display:none; }
+.ptools button.on { color:var(--accent); background:#3a2a1a; }
+.ptitle { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.pinfo { padding:4px 12px; font-size:13px; color:var(--dim); background:var(--bg); }
+.pinfo:empty { display:none; }
+#player video { flex:1; min-height:0; width:100%; background:#000; }
+dialog { background:var(--card); color:var(--fg); border:0; border-radius:12px; width:min(420px, 92vw); max-height:90vh; }
+dialog::backdrop { background:rgba(0,0,0,.7); }
+dialog h2 { margin:0 0 10px; font-size:19px; color:var(--accent); }
+dialog button { display:block; width:100%; text-align:left; margin-top:6px; background:var(--bg); }
+dialog input { width:100%; text-align:center; font-size:28px; background:var(--bg); }
+.toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); z-index:200; max-width:92vw;
+         padding:10px 16px; border-radius:10px; background:#eef1f4; color:#101820; font-size:15px; }
