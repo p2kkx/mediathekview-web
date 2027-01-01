@@ -499,10 +499,63 @@
   // ---- preview images (tile view): the app finds them on the broadcaster pages ----
   var thumbMem = {};         // id -> url ('' = none found this session)
   var thumbQueue = [], thumbBusy = 0;
+  // No preview image to be had: show a frame of the video, loaded only once the entry comes into view.
+  var frames = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      frames.unobserve(e.target);
+      var it = e.target.frameOf, box = e.target;
+      var url = (it.url_video_low || it.url_video || it.url_video_hd).replace(/^http:/, 'https:');
+      if (/\.m3u8(\?|$)/i.test(url) && window.Hls.isSupported()) { hlsQueue.push({ box: box, url: url }); pumpHls(); return; }
+      var v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1;
+      v.onloadeddata = function () { box.classList.add('hasimg'); };
+      v.src = url + '#t=20';
+      box.insertBefore(v, box.firstChild);
+    });
+  }, { rootMargin: '200px' });
+  // Streams: a browser cannot seek into them by itself, so hls.js loads one frame, which is kept as a picture.
+  var hlsQueue = [], hlsBusy = 0, hlsShots = {};
+  function setShot(box, shot) { box.querySelector('img').src = shot; box.classList.add('hasimg'); }
+  function pumpHls() {
+    while (hlsBusy < 2 && hlsQueue.length) {
+      (function (job) {
+        if (!document.body.contains(job.box)) return;   // list was re-rendered meanwhile
+        if (hlsShots[job.url]) { setShot(job.box, hlsShots[job.url]); return; }
+        hlsBusy++;
+        var v = document.createElement('video'), finished = false;
+        v.muted = true;
+        var h = new window.Hls({ startPosition: 20, maxBufferLength: 1, maxMaxBufferLength: 1, startLevel: 0 });
+        function done() {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timeout);
+          if (v.videoWidth) {
+            var c = document.createElement('canvas');
+            c.width = 384; c.height = Math.round(384 * v.videoHeight / v.videoWidth);
+            c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+            hlsShots[job.url] = c.toDataURL('image/jpeg', 0.7);
+            setShot(job.box, hlsShots[job.url]);
+          }
+          h.destroy(); hlsBusy--; pumpHls();
+        }
+        var timeout = setTimeout(done, 15000);
+        v.onloadeddata = done;
+        h.on(window.Hls.Events.ERROR, function (_, d) { if (d.fatal) done(); });
+        h.loadSource(job.url);
+        h.attachMedia(v);
+      })(hlsQueue.shift());
+    }
+  }
   function showThumb(tile, img, url) {
-    if (!url) { tile.classList.add('noimg'); return; }
+    if (!url) {
+      var it = tile.itemData || (tile.parentNode && tile.parentNode.itemData);
+      tile.classList.add('noimg');
+      if (it && !it.live) { tile.frameOf = it; frames.observe(tile); }
+      return;
+    }
     img.onload = function () { tile.classList.add('hasimg'); };
-    img.onerror = function () { tile.classList.add('noimg'); };
+    img.onerror = function () { img.onerror = null; showThumb(tile, img, ''); };
     img.src = url;
   }
   function loadThumb(it, tile, img) {

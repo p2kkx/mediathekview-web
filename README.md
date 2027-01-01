@@ -17,7 +17,8 @@ browser's local storage.
 ## Limits compared with the apps
 - Download (entry menu): Chromium browsers save straight to a file; others open the video in a new tab to save it
   from there. HLS streams cannot be saved.
-- Preview images only for ARD, ARTE, KiKA and Phoenix: the other broadcasters do not let a browser read their pages.
+- 3sat, ORF and ARTE offer no preview image a browser may read: a frame of the video is shown instead. The live view has
+  no programme pictures for ZDF, ORF, KiKA and Sport1 (logos there).
 - The kids timer only guards this page: clearing the browser data or using another site gets around it.
 - Some streams are only available in Germany.
 

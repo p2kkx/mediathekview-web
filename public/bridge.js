@@ -26,7 +26,24 @@
   function json(url) {
     return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
-  // Only these broadcasters allow the browser to read their data; the others show the title instead.
+  function ogImage(u) {
+    return fetch(u.href).then(function (r) { return r.text(); }).then(function (html) {
+      var tag = /<meta[^>]+(?:property|name)=["']og:image["'][^>]*>/i.exec(html);
+      var c = tag && /content=["']([^"']+)["']/i.exec(tag[0]);
+      return c ? new URL(c[1].replace(/&amp;/g, '&'), u).href : '';
+    });
+  }
+  // The smallest 16:9 teaser that is still sharp enough.
+  function zdfImage(d) {
+    var best = '', width = Infinity;
+    Object.values(d.document.teaserBild).forEach(function (t) {
+      var m = /~(\d+)x(\d+)/.exec(t.url);
+      if (m && m[1] >= 384 && +m[1] < width && Math.abs(m[1] / m[2] - 16 / 9) < 0.05) { width = +m[1]; best = t.url; }
+    });
+    return best;
+  }
+  // Each broadcaster needs its own way: most pages cannot be read by a browser, their data interfaces can.
+  // '' (3sat, ORF, ARTE): the list shows a frame of the video instead.
   function preview(pageUrl) {
     var u;
     try { u = new URL(pageUrl); } catch (e) { return Promise.resolve(''); }
@@ -37,20 +54,17 @@
         return d.widgets[0].image.src.replace('{width}', '480');
       });
     }
-    if (host === 'arte.tv') {
-      var m = /^\/(\w\w)\/videos\/([\w-]+)/.exec(u.pathname);
-      if (!m) return Promise.resolve('');
-      return json('https://api.arte.tv/api/player/v2/config/' + m[1] + '/' + m[2]).then(function (d) {
-        return d.data.attributes.metadata.images[0].url;
-      });
+    if (host === 'zdf.de' || host === 'zdfheute.de') {
+      return json('https://zdf-prod-futura.zdf.de/mediathekV2/document/' +
+        u.pathname.split('/').filter(Boolean).pop().replace(/\.html$/, '')).then(zdfImage);
     }
-    if (host === 'kika.de' || host === 'phoenix.de') {
+    if (host === 'srf.ch' && u.searchParams.get('urn')) {
+      return json('https://il.srgssr.ch/integrationlayer/2.0/mediaComposition/byUrn/' +
+        encodeURIComponent(u.searchParams.get('urn')) + '.json').then(function (d) { return d.chapterList[0].imageUrl; });
+    }
+    if (host === 'kika.de' || host === 'phoenix.de' || host === 'p.dw.com' || host === 'dw.com') {
       u.protocol = 'https:';
-      return fetch(u.href).then(function (r) { return r.text(); }).then(function (html) {
-        var tag = /<meta[^>]+(?:property|name)=["']og:image["'][^>]*>/i.exec(html);
-        var c = tag && /content=["']([^"']+)["']/i.exec(tag[0]);
-        return c ? new URL(c[1].replace(/&amp;/g, '&'), u).href : '';
-      });
+      return ogImage(u);
     }
     return Promise.resolve('');
   }
