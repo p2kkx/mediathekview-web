@@ -22,3 +22,8 @@ dialog button { display:block; width:100%; text-align:left; margin-top:6px; back
 dialog input { width:100%; text-align:center; font-size:28px; background:var(--bg); }
 .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); z-index:200; max-width:92vw;
          padding:10px 16px; border-radius:10px; background:#eef1f4; color:#101820; font-size:15px; }
+/* "play all" only as wide as the entries above it */
+#bAll { left:50%; right:auto; bottom:10px; transform:translateX(-50%); width:min(940px, 100% - 20px); border-radius:10px; }
+a { color:var(--accent); overflow-wrap:anywhere; }
+/* five icons next to the title on narrow phones */
+@media (max-width:430px) { #logo { display:none; } #nav { gap:4px; } #nav button { width:40px; min-width:0; } #brand h1 { font-size:15px; } }

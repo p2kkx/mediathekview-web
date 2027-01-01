@@ -164,6 +164,7 @@
   <button data-tab="favs" title="Favoriten" aria-label="Favoriten"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21l-1.64-7.03L22,9.24l-7.19-.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z"/></svg></button>
   <button data-tab="playlist" title="Playlist" aria-label="Playlist"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15,6H3v2h12zM15,10H3v2h12zM3,16h8v-2H3zM17,6v8.18c-.31-.11-.65-.18-1-.18-1.66,0-3,1.34-3,3s1.34,3,3,3 3-1.34,3-3V8h3V6z"/></svg></button>
   <button id="bView" title="Ansicht wechseln (Liste / Kacheln / Bildliste)" aria-label="Ansicht wechseln"></button>
+  <button id="bInfo" title="Info" aria-label="Info"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11,7h2v2h-2zM11,11h2v6h-2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10-4.48 10-10S17.52,2 12,2zM12,20c-4.41,0-8-3.59-8-8s3.59-8 8-8 8,3.59 8,8-3.59,8-8,8z"/></svg></button>
  </div>
 </div>
 
@@ -184,6 +185,18 @@
 <button id="bAll" type="button" class="hidden">▶ Alle abspielen</button>
 <div id="overlay" class="hidden"></div>
 <div id="lock" class="hidden"></div>
+<dialog id="info" aria-labelledby="infoTitle">
+  <h2 id="infoTitle">MediathekView Web</h2>
+  <p>Unabhängige, inoffizielle Web-Version. Quellcode:
+    <a href="https://github.com/p2kkx/mediathekview-web" target="_blank" rel="noopener">github.com/p2kkx/mediathekview-web</a></p>
+  <p>Das Original <a href="https://mediathekview.de" target="_blank" rel="noopener">MediathekView</a>
+    (für Windows, macOS und Linux) wurde von Xaver W. (xaverW) gegründet und wird heute von Christian Franzke
+    (derreisende77) und weiteren Beteiligten entwickelt
+    (<a href="https://github.com/mediathekview/MediathekView" target="_blank" rel="noopener">Quellcode</a>).</p>
+  <p>Suche: <a href="https://github.com/mediathekview/mediathekviewweb" target="_blank" rel="noopener">MediathekViewWeb</a>.
+    Filme und Streams gehören den Sendern.</p>
+  <form method="dialog"><button>Schließen</button></form>
+</dialog>
 
 <script src="hls.min.js"></script>
 <script src="epg.js"></script>
@@ -868,6 +881,7 @@
     openMenu(title, build(), opts);
   };
   $('bAll').onclick = playAll;
+  $('bInfo').onclick = function () { $('info').showModal(); };
   $('bView').onclick = function () {
     viewMode = viewMode === 'list' ? 'tiles' : viewMode === 'tiles' ? 'rows' : 'list'; save('view', viewMode); render(false);
     $('bView').focus();
