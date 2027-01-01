@@ -16,8 +16,6 @@ browser's local storage.
 
 ## Limits compared with the apps
 - Preview images only for ARD, ARTE, KiKA and Phoenix: the other broadcasters do not let a browser read their pages.
-- The programme of ZDF, ORF, KiKA and Sport1 is fetched by the Pages workflow every 6 hours (`tools/build-epg.js`).
-  GitHub pauses scheduled workflows after 60 days without activity in the repository.
 - The kids timer only guards this page: clearing the browser data or using another site gets around it.
 - Some streams are only available in Germany.
 
@@ -29,6 +27,6 @@ Java parts.
 ## Licence and credits
 Licensed under the [GNU General Public License v3.0](LICENSE), like MediathekView and MediathekViewWeb.
 Films, streams and programme data belong to the broadcasters and are only linked and played. Programme data:
-ARD programme API and [epgshare01.online](https://epgshare01.online/). The channel logos in `public/logos` are
+ARD programme API, and [epg.pw](https://epg.pw/) for ZDF, KiKA, ORF and Sport1. The channel logos in `public/logos` are
 trademarks of the broadcasters, shown only to identify the channels, and not covered by the GPL.
 Includes [hls.js](https://github.com/video-dev/hls.js) (Apache-2.0, `public/hls.LICENSE.txt`).

@@ -3,6 +3,10 @@
   var API = 'https://mediathekviewweb.de/api/query';
   var ARD_EPG = 'https://programm-api.ard.de/program/api/program?day=';
   var THUMB_CACHE_MAX = 1500;
+  // programme of the channels the ARD API lacks: our id -> channel id at epg.pw
+  var PW_EPG = 'https://epg.pw/api/epg.xml?lang=de&channel_id=';
+  var PW_IDS = { zdf: 76627, zdfneo: 76739, zdfinfo: 76718, kika2: 76680,
+                 orf1: 438442, orf3: 76734, orfsport: 76756, sport1: 76659 };
 
   function get(key) { return localStorage.getItem('mv.' + key) || ''; }
   function set(key, value) {
@@ -51,6 +55,27 @@
     return Promise.resolve('');
   }
 
+  var pwCache = null, pwAt = 0;
+  // one small XMLTV file per channel, kept for an hour
+  function pwEntries(now) {
+    if (pwCache && now - pwAt < 3600000) return Promise.resolve(pwCache);
+    var from = now - 6 * 3600000;
+    var date = new Date(from).toISOString().slice(0, 10).replace(/-/g, '');   // the file covers about two days from here
+    var all = {};
+    return Promise.all(Object.keys(PW_IDS).map(function (ours) {
+      var wanted = {};
+      wanted[PW_IDS[ours]] = ours;
+      return fetch(PW_EPG + PW_IDS[ours] + '&date=' + date)
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (xml) { Object.assign(all, window.Epg.xmltvEntries(xml, wanted, from)); })
+        .catch(function (e) { console.warn('no programme for ' + ours, e); });
+    })).then(function () {
+      if (!Object.keys(all).length) throw new Error('no programme data');
+      pwCache = all; pwAt = now;
+      return all;
+    });
+  }
+
   window.MV = { get: get, set: set, timer: timer };
   window.Android = {
     getStore: get,
@@ -81,7 +106,7 @@
       var now = Date.now();
       // the ARD program day starts at 05:30
       var day = new Date(now - 6 * 3600000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
-      (source === 'ard' ? json(ARD_EPG + day).then(window.Epg.ardEntries) : json('epg.json'))
+      (source === 'ard' ? json(ARD_EPG + day).then(window.Epg.ardEntries) : pwEntries(now))
         .then(function (all) { answer(callbackId, { ch: window.Epg.nowAndNext(all, now) }); }, fail(callbackId));
     },
     showKeyboard: function () {},

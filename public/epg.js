@@ -13,7 +13,7 @@
     return Date.parse(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + m[6] + z.slice(0, 3) + ':' + z.slice(3));
   }
   // XMLTV text -> {ourId: [entry]}; wanted maps XMLTV channel ids to ours
-  function xmltvEntries(xml, wanted, fromMs, toMs) {
+  function xmltvEntries(xml, wanted, fromMs) {
     var out = {}, re = /<programme\s([^>]*)>([\s\S]*?)<\/programme>/g, m;
     while ((m = re.exec(xml))) {
       var attrs = {};
@@ -29,7 +29,7 @@
       var e = { t: tag('title'), s: tag('sub-title'), d: cleanDesc(tag('desc')).slice(0, 300),
                 i: icon ? unescape(icon[1]).replace(/^http:/, 'https:') : '',
                 b: parseXmltvTime(attrs.start), e: parseXmltvTime(attrs.stop) };
-      if (e.b >= 0 && e.e > fromMs && !(e.b > toMs)) (out[id] = out[id] || []).push(e);
+      if (e.b >= 0 && e.e > fromMs) (out[id] = out[id] || []).push(e);
     }
     return out;
   }
