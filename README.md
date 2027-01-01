@@ -4,6 +4,8 @@ Browser version of the MediathekView smartphone app (sibling projects
 [mediathekview-android](https://github.com/p2kkx/mediathekview-android) and
 [mediathekview-tv](https://github.com/p2kkx/mediathekview-tv)): <https://p2kkx.github.io/mediathekview-web/>
 
+Android apps: [phone APK](https://github.com/p2kkx/mediathekview-android/releases/latest/download/mediathekview-smartphone-release.apk) · [TV APK](https://github.com/p2kkx/mediathekview-tv/releases/latest/download/mediathekview-tv-release.apk)
+
 > **Original project:** [MediathekView](https://mediathekview.de), the desktop application for Windows, macOS and
 > Linux ([source](https://github.com/mediathekview/MediathekView)). The search uses
 > [MediathekViewWeb](https://github.com/mediathekview/mediathekviewweb). This is an independent, unofficial client.

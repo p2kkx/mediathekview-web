@@ -1,32 +1,34 @@
 /* additions of the web version: desktop width, keyboard focus, player */
 body { max-width:960px; margin:0 auto; }
 button { cursor:pointer; }
-button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
 button:disabled { opacity:.35; cursor:default; }
-#overlay, #lock { padding-left:max(14px, calc(50% - 466px)); padding-right:max(14px, calc(50% - 466px)); }
+#overlay { max-width:640px; margin:0 auto; }
+#lock { padding-left:max(16px, calc(50% - 466px)); padding-right:max(16px, calc(50% - 466px)); }
+#nav { padding:0 max(0px, calc(50% - 480px)); }
 body.playing { overflow:hidden; }
 #player { position:fixed; inset:0; z-index:60; background:#000; display:flex; flex-direction:column; }
 .pbar-top, .ptools { display:flex; align-items:center; gap:6px; padding:6px 8px; background:var(--bg); }
 .ptools { flex-wrap:wrap; justify-content:center; }
 .pbar-top button, .ptools button { display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; height:44px; padding:0 10px; }
 .ptools button span:empty { display:none; }
-.ptools button.on { color:var(--accent); background:#3a2a1a; }
+.ptools button.on { color:var(--accent); background:var(--tint); }
 .ptitle { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .pinfo { padding:4px 12px; font-size:13px; color:var(--dim); background:var(--bg); }
 .pinfo:empty { display:none; }
 #player video { flex:1; min-height:0; width:100%; background:#000; }
-dialog { background:var(--card); color:var(--fg); border:0; border-radius:12px; width:min(420px, 92vw); max-height:90vh; }
+dialog { background:var(--surface); color:var(--fg); border:0; border-radius:12px; width:min(420px, 92vw); max-height:90vh; }
 dialog::backdrop { background:rgba(0,0,0,.7); }
 dialog h2 { margin:0 0 10px; font-size:19px; color:var(--accent); }
 dialog button { display:block; width:100%; text-align:left; margin-top:6px; background:var(--bg); }
 dialog input { width:100%; text-align:center; font-size:28px; background:var(--bg); }
-.toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); z-index:200; max-width:92vw;
+.toast { position:fixed; left:50%; bottom:132px; transform:translateX(-50%); z-index:200; max-width:92vw;
          padding:10px 16px; border-radius:10px; background:#eef1f4; color:#101820; font-size:15px; }
 /* "play all" only as wide as the entries above it */
-#bAll { left:50%; right:auto; bottom:10px; transform:translateX(-50%); width:min(940px, 100% - 20px); border-radius:10px; }
+#bAll { left:50%; right:auto; bottom:calc(var(--nav) + 8px); transform:translateX(-50%); width:min(936px, 100% - 24px); border-radius:26px; }
+body.playall { padding-bottom:calc(var(--nav) + 80px); }
 a { color:var(--accent); overflow-wrap:anywhere; }
-/* five icons next to the title on narrow phones */
-@media (max-width:430px) { #logo { display:none; } #nav { gap:4px; } #nav button { width:40px; min-width:0; } #brand h1 { font-size:15px; } }
+/* one icon more than the app (info): no logo on narrow phones */
+@media (max-width:430px) { #logo { display:none; } #top { gap:0; } #top > .iconbtn { width:40px; } #f { padding-left:6px; } #q { padding:0 6px; } }
 /* video frame as preview */
 .tile > video, .irow .pic > video { position:absolute; left:0; top:0; width:100%; height:100%; object-fit:cover; pointer-events:none; opacity:0; }
 .tile.hasimg > video, .irow .pic.hasimg > video { opacity:1; }
