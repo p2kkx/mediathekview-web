@@ -76,6 +76,46 @@
     });
   }
 
+  var downloads = 0;
+  window.addEventListener('beforeunload', function (e) { if (downloads) e.preventDefault(); });
+  // Where the browser can write files (Chromium) the video is streamed to disk; elsewhere it opens
+  // in a new tab to be saved from there (a download attribute is ignored for other servers).
+  function download(url, name) {
+    url = url.replace(/^http:/, 'https:');
+    if (!window.showSaveFilePicker) {
+      window.open(url, '_blank', 'noopener');
+      note('Video im neuen Tab: dort über das Menü speichern.', 6000);
+      return;
+    }
+    window.showSaveFilePicker({ suggestedName: name }).then(function (file) {
+      var box = note('Download läuft …');
+      var done = 0;
+      downloads++;
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var total = +r.headers.get('Content-Length');
+        var count = new TransformStream({ transform: function (chunk, out) {
+          done += chunk.byteLength;
+          box.textContent = 'Download: ' + (total ? Math.floor(100 * done / total) + ' %' : Math.round(done / 1e6) + ' MB') + ' · ' + name;
+          out.enqueue(chunk);
+        } });
+        return file.createWritable().then(function (w) { return r.body.pipeThrough(count).pipeTo(w); });
+      }).then(function () { note('Download fertig: ' + name, 5000); }, function (e) {
+        console.warn('download failed', e);
+        note('Download fehlgeschlagen.', 5000);
+      }).then(function () { downloads--; box.remove(); });
+    }, function () {});   // dialog cancelled
+  }
+  function note(text, ms) {
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    t.textContent = text;
+    document.body.appendChild(t);
+    if (ms) setTimeout(function () { t.remove(); }, ms);
+    return t;
+  }
+
   window.MV = { get: get, set: set, timer: timer };
   window.Android = {
     getStore: get,
@@ -109,6 +149,7 @@
       (source === 'ard' ? json(ARD_EPG + day).then(window.Epg.ardEntries) : pwEntries(now))
         .then(function (all) { answer(callbackId, { ch: window.Epg.nowAndNext(all, now) }); }, fail(callbackId));
     },
+    download: download,
     showKeyboard: function () {},
     exit: function () {}
   };
