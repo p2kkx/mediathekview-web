@@ -137,6 +137,8 @@
     if (pos < 3000) return;
     var all;
     try { all = JSON.parse(window.MV.get('progress') || '{}'); } catch (e) { all = {}; }
+    var old = all[item.id];
+    if (old && old[0] >= 0.95 * old[1]) return;   // seen to the end: watching again keeps the mark
     all[item.id] = [Math.min(pos, dur), dur];
     window.MV.set('progress', JSON.stringify(all));
   }
